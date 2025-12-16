@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký sửa chữa</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+
+  <style>
+    body { background:#f5f5f5; }
+    .container { max-width:480px; }
+    input, button { font-size:16px; }
+  </style>
+</head>
+
+<body>
+
+<section class="hero is-primary">
+  <div class="hero-body has-text-centered p-2">
+    <strong style="font-size:24px;color:white">ĐĂNG KÝ SỬA CHỮA</strong>
+  </div>
+</section>
+
+<div class="container mt-3" style="border:2px solid #00a779;border-radius:10px;background:#fff">
+<form id="form" class="p-4">
+
+  <div class="field">
+    <label class="label">Họ và tên</label>
+    <input class="input" name="Họ và tên" required>
+  </div>
+
+  <div class="field">
+    <label class="label">SĐT</label>
+    <input class="input" name="SĐT" required>
+  </div>
+
+  <div class="field">
+    <label class="label">Biển số</label>
+    <input class="input" name="Biển số">
+  </div>
+
+  <div class="field">
+    <label class="label">Địa chỉ</label>
+    <input class="input" name="Địa chỉ">
+  </div>
+
+  <div class="field">
+    <label class="label">Nội dung BD, SC</label>
+    <input class="input" name="Nội dung BD, SC">
+  </div>
+
+  <div class="field">
+    <label class="label">Ghi chú</label>
+    <input class="input" name="Ghi chú">
+  </div>
+
+  <div class="field">
+    <label class="label">Hình ảnh hiện trạng xe</label>
+    <input
+      class="input"
+      type="file"
+      id="image"
+      accept="image/*"
+      capture="environment"
+      required
+    >
+  </div>
+
+  <div class="field mt-4">
+    <button class="button is-primary is-fullwidth" type="submit">
+      Hoàn thành
+    </button>
+  </div>
+
+</form>
+</div>
+
+<script>
+/* 🔴 RESIZE ẢNH – CỰC KỲ QUAN TRỌNG */
+function resizeImage(file, maxSize = 800) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSize) {
+          h *= maxSize / w; w = maxSize;
+        } else if (h > maxSize) {
+          w *= maxSize / h; h = maxSize;
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+
+        resolve(canvas.toDataURL("image/jpeg", 0.7).split(",")[1]);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById("form").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const file = document.getElementById("image").files[0];
+  if (!file) return alert("Chưa chọn ảnh");
+
+  const imageBase64 = await resizeImage(file);
+
+  const data = {
+    "Họ và tên": this["Họ và tên"].value,
+    "SĐT": this["SĐT"].value,
+    "Biển số": this["Biển số"].value,
+    "Địa chỉ": this["Địa chỉ"].value,
+    "Nội dung BD, SC": this["Nội dung BD, SC"].value,
+    "Ghi chú": this["Ghi chú"].value,
+    "imageBase64": imageBase64,
+    "imageName": file.name
+  };
+
+  fetch("https://script.google.com/macros/s/AKfycbx4aj7a-tDoLoIs9qYTFczDqj2ilJeN58YBAghKKmQQ1tTn5KgRXjrGig_PqBFuZHcB/exec", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  })
+  .then(() => {
+    alert("Gửi thành công");
+    this.reset();
+  })
+  .catch(() => alert("Lỗi gửi dữ liệu"));
+});
+</script>
+
+</body>
+</html>
